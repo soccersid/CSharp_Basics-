@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading;
 
 namespace Würfelspiel
 {
@@ -19,7 +20,7 @@ namespace Würfelspiel
             if (maxrounds > 10 || maxrounds < 1)
                 maxrounds = 10;
             Random Würfel = new Random();
-            int dice;
+            int dice = 0;
             char antwort;
             byte punkte = 0;
             int[] rdpoints = { 0, 0, 0, 0 }; // Speichert die Gesamtpunkte aller 4 Spieler über alle Runden
@@ -35,7 +36,27 @@ namespace Würfelspiel
                     {
                         while (true)
                         {
-                            dice = Würfel.Next(1, 7);
+                            for (int i = 0; i < 10; i++) // 10 Frames der Animation
+                            {
+                                Console.Clear();
+                                dice = Würfel.Next(1, 7); // Zufälliger Wurf
+                                
+                                // Hier wird der ASCII-Würfel gezeichnet
+                                if (dice == 1) 
+                                    Console.WriteLine("+-------+\n|       |\n|   o   |\n|       |\n+-------+");
+                                else if (dice == 2)
+                                    Console.WriteLine("+-------+\n| o     |\n|       |\n|     o |\n+-------+");
+                                else if (dice == 3)
+                                    Console.WriteLine("+-------+\n| o     |\n|   o   |\n|     o |\n+-------+");
+                                else if (dice == 4)
+                                    Console.WriteLine("+-------+\n| o   o |\n|       |\n| o   o |\n+-------+");
+                                else if (dice == 5)
+                                    Console.WriteLine("+-------+\n| o   o |\n|   o   |\n| o   o |\n+-------+");
+                                else if (dice == 6)
+                                    Console.WriteLine("+-------+\n| o   o |\n| o   o |\n| o   o |\n+-------+");    
+                                Thread.Sleep(200); // Kurz warten, damit das Auge es sieht
+                            }
+                            //dice = Würfel.Next(1, 7);
                             Console.WriteLine($"Die gewürfelte Zahl ist: {dice}");
                             if (zahlen[dice - 1] == true) // Prüft, ob die Zahl schon einmal gewürfelt wurde (Pech gehabt)
                             {
@@ -49,6 +70,14 @@ namespace Würfelspiel
                                 punkte ++;
                             }
                             zahlen[dice-1] = true; // Markiert die aktuelle Zahl als verbraucht
+                            for (int i = 0; i < 6; i++)
+                            {
+                                if (zahlen[i] == true)
+                                    Console.Write("[X]");
+                                else
+                                    Console.Write($"[{i + 1}]");
+                            }
+                            Console.WriteLine(); //Zeilenumbruch
                             Console.Write("Wollen sie erneut spielen? Antworten Sie mit anykey oder n: ");
                             char.TryParse(Console.ReadLine(), out antwort);
                             antwort = Char.ToLower(antwort); // Macht aus einem großen 'N' ein kleines 'n'
@@ -105,11 +134,11 @@ namespace Würfelspiel
                 
                 //Ausgabe Gesamtpunkte
                 Console.WriteLine("Gesamtergebnis");
-                rdpoints[0] += mppunkt[0]; 
+                rdpoints[0] += mppunkt[0]; // Addiert die Punkte der aktuellen Runde zu den Gesamtpunkten des Menschen
                 Console.WriteLine($"Du: {rdpoints[0]}");
                 for (int players = 1; players <= (maxspieler - 1); players++)
                 {
-                    rdpoints[players] += mppunkt[players]; // Addiert die Punkte der aktuellen Runde zu den Gesamtpunkten des Menschen
+                    rdpoints[players] += mppunkt[players];
                     Console.WriteLine($"Player {players+1}: {rdpoints[players]}");
                 }
             }
